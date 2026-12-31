@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Статистика игр — демо дашборда</title>
+<meta name="description" content="Демо дашборда: 8 показателей, периоды, сравнение игр, категории и выводы с цифрами. Данные выдуманы.">
+<style>
+:root{color-scheme:light;--ink:#191919;--soft:#5f6368;--grid:#e7e7e7;--axis:#c2c2c2;--pl:#f4f5f7;--acc:#2370cd;--up:#006c10;--dn:#b3292a;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+*{box-sizing:border-box}body{margin:0;background:var(--pl);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.in{max-width:1320px;margin:0 auto;padding:0 24px}
+header{background:#fff;border-bottom:1px solid var(--grid);position:sticky;top:0;z-index:5}
+header .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding-top:14px;padding-bottom:14px}
+h1{font-size:22px;margin:0;margin-right:auto}h1 small{font-size:13px;font-weight:600;background:#191919;color:#fff;border-radius:4px;padding:3px 8px;margin-left:8px;vertical-align:3px}
+.seg{display:flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:9px 14px;font:inherit;cursor:pointer;border-right:1px solid var(--grid);white-space:nowrap}.seg button:last-child{border:0}
+.seg button[aria-pressed=true]{background:#191919;color:#fff}
+select,input[type=text]{font:inherit;color:inherit;padding:9px 12px;border:1px solid var(--axis);border-radius:8px;background:#fff;max-width:100%}
+:focus-visible{outline:3px solid #84b9f3;outline-offset:1px}
+.note{margin:18px 0 14px;color:var(--soft);max-width:80ch}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.k{text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--grid);border-radius:10px;padding:14px 16px;cursor:pointer}
+.k:hover{border-color:var(--axis)}.k[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.k span{display:block;color:var(--soft);font-size:15px}.k b{display:block;font-size:27px;line-height:1.25;font-weight:650}
+.d{font-size:15px;font-weight:600;white-space:nowrap}.up,.k .up{color:var(--up)}.dn,.k .dn{color:var(--dn)}.fl{color:var(--soft)}
+.g{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.c{background:#fff;border:1px solid var(--grid);border-radius:10px;padding:18px 20px;min-width:0}
+h2{font-size:18px;margin:0 0 4px}.sub{color:var(--soft);font-size:15px;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font:inherit;font-size:15px;background:#fff;border:1px solid var(--axis);border-radius:7px;padding:6px 11px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.chip i{width:14px;height:4px;border-radius:2px;background:var(--axis)}.chip[aria-pressed=true]{border-color:#191919;font-weight:600}
+#line{position:relative}svg{display:block;width:100%}svg text{font-size:13px;fill:var(--soft)}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--axis);border-radius:8px;padding:8px 11px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.12);white-space:nowrap;top:0}
+#tip div{display:flex;gap:8px;align-items:center}#tip i{width:12px;height:4px;border-radius:2px}#tip b{margin-left:auto;padding-left:14px}
+.b{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.bar{position:relative;height:18px}.bar u{position:absolute;top:0;height:18px}.bar s{position:absolute;top:-2px;text-decoration:none;font-size:14px;white-space:nowrap}
+.ai{display:grid;gap:0}.ai article{padding:14px 0;border-top:1px solid var(--grid)}.ai article:first-child{border:0;padding-top:4px}
+.ai h3{font-size:16px;margin:0 0 5px}.ai p{margin:0 0 4px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}th{color:var(--soft);font-weight:500;vertical-align:bottom}#tg th{white-space:normal;min-width:96px}th:last-child,td:last-child{padding-right:2px}th:first-child,td:first-child{text-align:left;padding-left:0}
+.mt{margin-top:16px}form{display:grid;gap:12px}form label{display:grid;gap:5px}.src{display:grid;gap:6px;border:0;padding:0;margin:0}.src label{display:flex;gap:9px;align-items:center}.src input{width:19px;height:19px;accent-color:var(--acc)}
+.go{font:inherit;font-weight:650;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:12px;cursor:pointer}.go:hover{background:#1b64be}
+#fm{min-height:22px;margin:0;color:var(--soft);font-size:15px}
+footer{padding:22px 0 40px;color:var(--soft)}
+@media(max-width:1000px){.g{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{position:static}.in{padding:0 16px}h1{width:100%}.seg{width:100%}.seg button{flex:1;padding:9px 6px}#cat{width:100%}.k{padding:12px}.k b{font-size:22px}.c{padding:16px}.k span{font-size:14px}}
+</style></head><body>
+<header><div class="in"><h1>Статистика игр <small>Демо</small></h1><div class="seg" id="per" role="group" aria-label="Период"><button data-d="7">7 дней</button><button data-d="30">30 дней</button><button data-d="90">90 дней</button></div><select id="cat" aria-label="Категория"></select></div></header>
+<main class="in"><p class="note">Игры и цифры выдуманы. <span id="range"></span> Нажмите на показатель, чтобы увидеть его на графике.</p>
+<section class="kpi" id="kpi" aria-label="Ключевые показатели"></section>
+<div class="g"><section class="c"><h2 id="lt"></h2><p class="sub">Можно сравнить до трёх игр сразу</p><div class="chips" id="chips"></div><div id="line"></div></section>
+<section class="c"><h2 id="bt"></h2><p class="sub" id="bs"></p><div id="bars"></div></section></div>
+<div class="g"><section class="c"><h2>Что изменилось и что проверить</h2><p class="sub">В демо выводы собраны по правилам из цифр на экране. В рабочей версии их пишет ИИ по вашим данным.</p><div class="ai" id="ai"></div></section>
+<section class="c"><h2>Добавить игру</h2><p class="sub">Игра сразу появится во всех отчётах</p><form id="add"><label>Название<input type="text" id="nm" maxlength="22" required autocomplete="off"></label><label>Категория<select id="nc"></select></label><fieldset class="src"><legend style="padding:0;margin-bottom:5px">Источники данных</legend><label><input type="checkbox" checked>Магазин приложений</label><label><input type="checkbox" checked>Игровая аналитика</label><label><input type="checkbox">Рекламная сеть</label></fieldset><button class="go">Добавить игру</button><p id="fm" role="status"></p></form></section></div>
+<section class="c mt"><h2>Категории</h2><p class="sub">Сводка за период и игра, которая сильнее всего повлияла на доход</p><div class="tw"><table id="tc"></table></div></section>
+<section class="c mt"><h2>Все показатели по играм</h2><p class="sub">Значения за выбранный период</p><div class="tw"><table id="tg"></table></div></section>
+<footer>В рабочей версии здесь будут ваши 68 показателей и 8 ключевых формул.</footer></main>
+<script>
+const $=i=>document.getElementById(i),N=180,END=Date.UTC(2026,11,30),MIN='\u2212',NB='\u00a0';
+const CATS=['Головоломки','Аркады','Стратегии'];
+// add: показатель складывается по играм; f: расчёт из сумм сырых данных
+const M={inst:{n:'Установки',add:1,f:s=>s.inst,u:''},dau:{n:'Игроков в день',add:1,f:s=>s.dau/s.days,u:''},rev:{n:'Доход',add:1,f:s=>s.rev,u:NB+'₽'},arp:{n:'Доход на игрока в день',f:s=>s.rev/s.dau,u:NB+'₽',p:2},r1:{n:'Возврат на 1-й день',f:s=>s.r1/s.inst*100,u:'%',p:1},r7:{n:'Возврат на 7-й день',f:s=>s.r7/s.inst*100,u:'%',p:1},ses:{n:'Средняя сессия',f:s=>s.min/s.sess,u:NB+'мин',p:1},pay:{n:'Доля платящих',f:s=>s.pay/s.dau*100,u:'%',p:2}};
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function mk(name,cat,b,seed,ev={}){const R=rng(seed),d=[];for(let i=0;i<N;i++){const wd=new Date(END-(N-1-i)*864e5).getUTCDay(),w=wd==0||wd==6?1.16:1,no=a=>1+(R()-.5)*a,g=1+(b.g||0)*(i/N),e=ev[Object.keys(ev).find(k=>i>=+k)]||{};
+ const inst=Math.round(b.inst*w*g*no(.16)*(e.inst||1)),dau=Math.round(b.dau*w*g*no(.07)*(e.dau||1)),pay=Math.round(dau*b.pay/100*no(.12)*(e.pay||1)),sess=Math.round(dau*2.3*no(.05));
+ d.push({inst,dau,rev:Math.round(pay*b.chk*no(.12)),r1:Math.round(inst*b.r1/100*no(.06)*(e.r1||1)),r7:Math.round(inst*b.r7/100*no(.08)*(e.r7||1)),sess,min:sess*b.ses*no(.04),pay})}
+ return{name,cat,d}}
+const G=[mk('Сад плиток',0,{inst:820,dau:9400,pay:2.4,chk:118,r1:41,r7:18,ses:9.4,g:.12},11),mk('Кубоград',0,{inst:640,dau:6100,pay:1.9,chk:104,r1:38,r7:15,ses:7.8,g:.05},12,{158:{r1:.76,r7:.72,dau:.9}}),mk('Буквоежка',0,{inst:290,dau:3300,pay:1.6,chk:92,r1:44,r7:21,ses:11.2,g:-.04},13),mk('Лисий забег',1,{inst:1150,dau:7200,pay:1.1,chk:86,r1:33,r7:9,ses:5.1,g:.08},14,{161:{inst:1.62,dau:1.24,r1:.94}}),mk('Космокот',1,{inst:710,dau:4800,pay:1.4,chk:95,r1:35,r7:11,ses:5.9,g:-.1},15),mk('Остров фермы',2,{inst:430,dau:5600,pay:3.6,chk:176,r1:39,r7:20,ses:13.5,g:.06},16,{164:{pay:.74}}),mk('Башня магов',2,{inst:360,dau:3900,pay:4.1,chk:192,r1:36,r7:17,ses:15.2,g:.1},17)];
+let per=30,cat=-1,met='rev',sel=[0,3,5];// sel[i] = игра в цвете i, цвет закреплён за игрой до снятия
+const sum=(gs,a,b)=>{const s={inst:0,dau:0,rev:0,r1:0,r7:0,sess:0,min:0,pay:0,days:b-a};for(const g of gs)for(let i=a;i<b;i++)for(const k in g.d[i])s[k]+=g.d[i][k];return s};
+const now=gs=>sum(gs,N-per,N),was=gs=>sum(gs,N-2*per,N-per),list=()=>G.filter(g=>cat<0||g.cat==cat);
+const num=(v,p=0)=>(v<0?MIN:'')+Math.abs(v).toLocaleString('ru-RU',{minimumFractionDigits:p,maximumFractionDigits:p}),fmt=(k,v)=>num(v,M[k].p)+M[k].u;
+const sh=v=>{const a=Math.abs(v);return a>=1e6?num(v/1e6,2)+NB+'млн':a>=1e4?num(v/1e3,a>=1e5?0:1)+NB+'тыс.':num(v)};
+const big=(k,v)=>M[k].add?sh(v)+M[k].u:fmt(k,v),pct=(a,b)=>(a/b-1)*100,sg=(v,p=1)=>(v>0?'+':'')+num(v,p);
+const dl=x=>`<span class="d ${Math.abs(x)<.5?'fl':x>0?'up':'dn'}">${Math.abs(x)<.5?'':x>0?'▲ ':'▼ '}${sg(x)}%</span>`;
+const day=i=>new Date(END-(N-1-i)*864e5).toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'}),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function kpis(){const a=now(list()),b=was(list());$('kpi').innerHTML=Object.keys(M).map(k=>`<button class="k" data-m="${k}" aria-pressed="${k==met}"><span>${M[k].n}</span><b>${big(k,M[k].f(a))}</b>${dl(pct(M[k].f(a),M[k].f(b)))}</button>`).join('')}
+function nice(m){const p=10**Math.floor(Math.log10(m)),r=m/p;return(r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p}
+function line(){$('lt').textContent=M[met].n+' по дням';const on=sel.map((g,i)=>[g,i]).filter(([g])=>g!=null);
+ $('chips').innerHTML=G.map((g,i)=>cat>=0&&g.cat!=cat?'':`<button class="chip" data-g="${i}" aria-pressed="${sel.includes(i)}"><i style="${sel.includes(i)?`background:var(--s${sel.indexOf(i)+1})`:''}"></i>${esc(g.name)}</button>`).join('');
+ const W=Math.max(280,$('line').clientWidth),H=W<500?240:310,L=66,Rr=12,T=10,B=28;if(!on.length){$('line').innerHTML='<p class="sub">Выберите хотя бы одну игру.</p>';return}
+ const S=on.map(([g,c])=>({g:G[g],c,v:G[g].d.slice(N-per).map(x=>M[met].f({...x,days:1}))}));const mx=Math.max(...S.flatMap(s=>s.v)),st=nice(mx/4),top=Math.ceil(mx/st)*st,x=i=>L+i*(W-L-Rr)/(per-1),y=v=>T+(1-v/top)*(H-T-B);let h='';
+ for(let v=0;v<=top+st/9;v+=st)h+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${v?'#e7e7e7':'#c2c2c2'}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${top>=1e4?num(v/1e3,st%1e3?1:0)+NB+'тыс.':num(v,st<.1?2:st<1||st%1?1:0)}</text>`;
+ const n=W<500?3:Math.min(per,6);for(let q=0;q<n;q++){const i=Math.round(q*(per-1)/(n-1));h+=`<text x="${x(i)}" y="${H-6}" text-anchor="${q==0?'start':q==n-1?'end':'middle'}">${day(N-per+i)}</text>`}
+ for(const s of S)h+=`<polyline fill="none" stroke="var(--s${s.c+1})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${s.v.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/><circle cx="${x(per-1)}" cy="${y(s.v[per-1])}" r="4.5" fill="var(--s${s.c+1})" stroke="#fff" stroke-width="2"/>`;
+ $('line').innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${M[met].n} по дням: ${S.map(s=>esc(s.g.name)).join(', ')}">${h}<line id="cr" y1="${T}" y2="${H-B}" stroke="#666" hidden visibility="hidden"/></svg><div id="tip" hidden></div>`;
+ const el=$('line'),mv=e=>{const r=el.getBoundingClientRect(),px=e.clientX-r.left,i=Math.max(0,Math.min(per-1,Math.round((px-L)/(W-L-Rr)*(per-1))));$('cr').setAttribute('x1',x(i));$('cr').setAttribute('x2',x(i));$('cr').setAttribute('visibility','visible');const t=$('tip');t.hidden=false;t.innerHTML=day(N-per+i)+S.map(s=>`<div><i style="background:var(--s${s.c+1})"></i>${esc(s.g.name)}<b>${fmt(met,s.v[i])}</b></div>`).join('');t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x(i)>W/2?x(i)-t.offsetWidth-14:x(i)+14))+'px'};
+ el.onpointermove=mv;el.onpointerdown=mv;el.onpointerleave=()=>{$('tip')&&($('tip').hidden=true,$('cr').setAttribute('visibility','hidden'))}}
+const change=()=>list().map(g=>({g,v:M[met].f(now([g]))-M[met].f(was([g]))})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
+function bars(){const m=M[met],c=change(),tot=m.f(now(list()))-m.f(was(list()));$('bt').textContent=m.add?'Кто повлиял на результат':'Изменение по играм';$('bs').textContent=m.add?`${m.n}: ${tot>0?'+':''}${big(met,tot)} к прошлому периоду`:`${m.n}, разница с прошлым периодом`;
+ const mx=Math.max(...c.map(e=>Math.abs(e.v)))||1;$('bars').innerHTML=c.map(e=>{const w=Math.abs(e.v)/mx*(innerWidth<600?10:21),p=e.v>=0;return`<div class="b"><span>${esc(e.g.name)}</span><div class="bar" title="${esc(e.g.name)}: ${fmt(met,e.v)}"><u style="${p?'left:50%;border-radius:0 4px 4px 0;background:#257de0':`right:50%;border-radius:4px 0 0 4px;background:#ec4647`};width:${w}%"></u><s style="${p?'left':'right'}:calc(${50+w}% + 6px)">${p?'+':''}${m.add?sh(e.v):num(e.v,m.p)}</s></div></div>`}).join('')}
+const WHY={inst:{up:['Мог вырасти рекламный трафик или место в магазине.','Проверьте источники установок и цену привлечения.'],dn:['Могла закончиться реклама или снизилось место в магазине.','Проверьте рекламные кампании и позиции в поиске.']},r1:{up:['Возможно, помогли изменения в первых уровнях.','Сравните версии игры до и после роста.'],dn:['Возможно, после обновления сломался или усложнился старт игры.','Проверьте первые уровни, обучение и ошибки в последней версии.']},pay:{up:['Могла сработать акция или новый набор в магазине игры.','Проверьте, какие покупки выросли.'],dn:['Могла закончиться акция или возникла ошибка при оплате.','Проверьте оплату на разных телефонах и историю акций.']},dau:{up:['Могли вернуться старые игроки или прийти новые.','Сравните новых и вернувшихся игроков.'],dn:['Возможно, игроки реже возвращаются.','Проверьте удержание и ошибки по версиям.']}};
+function ai(){const c=[];for(const g of list()){const a=now([g]),b=was([g]);for(const k in WHY){const x=pct(M[k].f(a),M[k].f(b));if(Math.abs(x)>=6)c.push({g,k,x,a:M[k].f(a),b:M[k].f(b)})}}
+ c.sort((p,q)=>Math.abs(q.x)-Math.abs(p.x));const o=[],u=new Set();for(const e of c)if(!u.has(e.g)&&o.length<3){u.add(e.g);o.push(e)}
+ const ra=now(list()).rev,rb=was(list()).rev,by=list().map(g=>({g,v:now([g]).rev-was([g]).rev})).sort((p,q)=>Math.abs(q.v)-Math.abs(p.v))[0];
+ $('ai').innerHTML=`<article><h3>Доход: ${big('rev',ra)}, ${sg(pct(ra,rb))}% к прошлому периоду</h3><p>Сильнее всего повлияла игра «${esc(by.g.name)}»: ${by.v>0?'+':''}${big('rev',by.v)}.</p></article>`+(o.map(e=>{const w=WHY[e.k][e.x>0?'up':'dn'];return`<article><h3>${esc(e.g.name)}: ${M[e.k].n.toLowerCase()} ${sg(e.x)}%</h3><p>Было ${big(e.k,e.b)}, стало ${big(e.k,e.a).replace(/\.$/,'')}. ${w[0]}</p><p>${w[1]}</p></article>`}).join('')||'<article><p>Других заметных изменений за период нет.</p></article>')}
+function tables(){$('tc').innerHTML='<thead><tr><th>Категория<th>Игр<th>Установки<th>Доход<th>Изменение дохода<th>Сильнее всего повлияла</tr></thead><tbody>'+CATS.map((n,i)=>{const gs=G.filter(g=>g.cat==i),a=now(gs),b=was(gs),t=gs.map(g=>({g,v:now([g]).rev-was([g]).rev})).sort((p,q)=>Math.abs(q.v)-Math.abs(p.v))[0];return`<tr><td>${n}<td>${gs.length}<td>${num(a.inst)}<td>${num(a.rev)}${NB}₽<td>${dl(pct(a.rev,b.rev))}<td>${esc(t.g.name)}: ${t.v>0?'+':''}${big('rev',t.v)}</tr>`}).join('')+'</tbody>';
+ $('tg').innerHTML='<thead><tr><th>Игра'+Object.values(M).map(m=>'<th>'+m.n).join('')+'</tr></thead><tbody>'+list().map(g=>{const a=now([g]);return`<tr><td>${esc(g.name)}`+Object.keys(M).map(k=>'<td>'+fmt(k,M[k].f(a))).join('')+'</tr>'}).join('')+'</tbody>'}
+function draw(){document.querySelectorAll('#per button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d==per));$('range').textContent=`Период: ${day(N-per)} – ${day(N-1)}, сравнение с предыдущими ${per} днями.`;kpis();line();bars();ai();tables()}
+$('cat').innerHTML='<option value="-1">Все категории</option>'+CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');$('nc').innerHTML=CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');
+$('per').onclick=e=>{const b=e.target.closest('button');if(b){per=+b.dataset.d;draw()}};
+$('cat').onchange=e=>{cat=+e.target.value;const l=list();sel=(cat<0?[0,3,5]:l.slice(0,3).map(g=>G.indexOf(g)));draw()};
+$('kpi').onclick=e=>{const b=e.target.closest('.k');if(b){met=b.dataset.m;draw();document.querySelector(`.k[data-m=${met}]`).focus({preventScroll:true})}};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const g=+b.dataset.g,i=sel.indexOf(g);if(i>=0)sel[i]=null;else{let f=[0,1,2].find(q=>sel[q]==null);if(f==null)f=2;sel[f]=g}line()};
+$('add').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim(),src=document.querySelectorAll('.src input:checked').length;if(!n)return;if(!src){$('fm').textContent='Выберите хотя бы один источник.';return}
+ const s=100+G.length,R=rng(s);G.push(mk(n,+$('nc').value,{inst:300+R()*500,dau:2500+R()*4000,pay:1.2+R()*2,chk:90+R()*70,r1:32+R()*10,r7:10+R()*9,ses:5+R()*8,g:.1},s));cat=-1;$('cat').value=-1;sel[2]=G.length-1;$('nm').value='';$('fm').textContent=`«${n}» добавлена с условными данными.`;draw()};
+let rw;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{line();bars()},120)});draw();
+</script></body></html>
