@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Листы с заданиями для детей — демо</title>
+<meta name="description" content="Демо генератора заданий: примеры, таблица умножения, столбик, русский язык, лабиринты и судоку. Лист на экране совпадает с PDF.">
+<style>
+:root{--ink:#1d2b53;--soft:#5a668a;--line:#cfdcf0;--green:#1f6b4c;--red:#c8323c;--bg:#eef4fc}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.45 "PT Sans","Segoe UI",Verdana,sans-serif;background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 26px}
+header{background:var(--green);color:#fff}
+.in{max-width:1240px;margin:0 auto;padding:0 24px}
+header .in{padding-top:26px;padding-bottom:28px}
+.mark{display:inline-block;background:#fff;color:var(--green);font-size:14px;font-weight:700;border-radius:4px;padding:3px 9px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.12;margin:12px 0 8px;letter-spacing:-.01em;text-wrap:balance}
+header p{margin:0;max-width:62ch;color:#e2f1ea}
+main.in{padding-top:28px;padding-bottom:40px}
+main{display:grid;grid-template-columns:410px 1fr;gap:32px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}
+fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
+legend,.lb{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row label{position:relative;cursor:pointer}
+.row input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.row span{display:block;padding:9px 13px;border:1.5px solid #b9c8e2;border-radius:7px;background:#fff}
+.row input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.row input:focus-visible+span,button:focus-visible,select:focus-visible,input[type=text]:focus-visible{outline:3px solid #f0a92e;outline-offset:2px}
+select,input[type=text]{width:100%;font:inherit;color:inherit;padding:10px 12px;border:1.5px solid #b9c8e2;border-radius:7px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.chk{display:flex;gap:10px;align-items:center;margin:16px 0 20px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--green);flex:none}
+button{font:inherit;font-weight:700;border-radius:8px;padding:13px 16px;cursor:pointer;width:100%;border:2px solid var(--green)}
+#dl{background:var(--green);color:#fff}#dl:hover{background:#175239}
+#new{background:#fff;color:var(--green);margin-bottom:10px}#new:hover{background:#e8f4ee}
+#msg{min-height:24px;margin:12px 0 0;color:var(--soft);font-size:15px}
+.sheets{display:grid;gap:22px;justify-items:center}
+canvas{width:100%;max-width:720px;height:auto;display:block;background:#fff;box-shadow:0 2px 4px rgba(29,43,83,.15),0 14px 34px rgba(29,43,83,.14)}
+.cap{margin:0 0 -12px;width:100%;max-width:720px;color:var(--soft);background:var(--bg);padding:2px 0}
+.more{background:#fff;border-top:1px solid var(--line)}
+.more .in{padding-top:30px;padding-bottom:38px;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+h2{font-size:23px;margin:0 0 8px}.more p{margin:0;max-width:60ch}
+[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);gap:22px}.more .in{grid-template-columns:1fr;gap:22px}.in{padding-left:16px;padding-right:16px}.panel{padding:18px}}
+</style></head><body>
+<header><div class="in"><span class="mark">Демо</span><h1>Листы с заданиями для детей</h1><p>Выберите тему, класс и сложность. Готовый лист сразу появится на экране, его можно скачать в PDF и распечатать на А4.</p></div></header>
+<main class="in">
+<form class="panel" id="f">
+<fieldset><legend>Тема</legend><div class="row" id="types"></div></fieldset>
+<fieldset><legend>Класс</legend><div class="row"><label><input type="radio" name="cls" value="1"><span>1</span></label><label><input type="radio" name="cls" value="2" checked><span>2</span></label><label><input type="radio" name="cls" value="3"><span>3</span></label><label><input type="radio" name="cls" value="4"><span>4</span></label></div></fieldset>
+<fieldset><legend>Сложность</legend><div class="row"><label><input type="radio" name="lvl" value="0"><span>Легко</span></label><label><input type="radio" name="lvl" value="1" checked><span>Средне</span></label><label><input type="radio" name="lvl" value="2"><span>Сложно</span></label></div></fieldset>
+<div id="oMath"><fieldset><legend>Действия</legend><div class="row"><label><input type="checkbox" name="op" value="+"><span>сложение</span></label><label><input type="checkbox" name="op" value="−"><span>вычитание</span></label><label><input type="checkbox" name="op" value="×"><span>умножение</span></label><label><input type="checkbox" name="op" value=":"><span>деление</span></label></div></fieldset>
+<div class="two"><label><span class="lb">Числа до</span><select id="max"><option>10</option><option>20</option><option>50</option><option>100</option><option>1000</option></select></label><label><span class="lb">Примеров</span><select id="cnt"><option>16</option><option selected>24</option><option>32</option><option>40</option></select></label></div></div>
+<div id="oTab" hidden><label><span class="lb">Умножаем на</span><select id="tab" style="margin-bottom:20px"><option value="0">все числа от 2 до 9</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label></div>
+<label><span class="lb">Имя ребёнка (по желанию)</span><input type="text" id="name" maxlength="24" autocomplete="off"></label>
+<label class="chk"><input type="checkbox" id="ans" checked><span>Добавить вторую страницу с ответами</span></label>
+<button type="button" id="new">Новый вариант</button>
+<button type="button" id="dl">Скачать PDF</button>
+<p id="msg" role="status"></p>
+</form>
+<div class="sheets"><p class="cap">Страница 1: задания</p><canvas id="c1" width="1654" height="2339" role="img" aria-label="Лист с заданиями"></canvas><p class="cap" id="cap2">Страница 2: ответы</p><canvas id="c2" width="1654" height="2339" role="img" aria-label="Лист с ответами"></canvas></div>
+</main>
+<section class="more"><div class="in"><div><h2>Что уже работает</h2><p>Шесть видов заданий. Внутри листа задания не повторяются, у каждого судоку одно решение, а в PDF попадает тот же вариант, что и на экране.</p></div><div><h2>Что появится в готовом сайте</h2><p>Прописи со школьным шрифтом, дневное ограничение, готовые сборники, оплата, подписка и личный кабинет для повторного скачивания.</p></div></div></section>
+<script>
+const $=i=>document.getElementById(i),W=1654,H=2339,M=130,F='Arial,"Liberation Sans",sans-serif',INK='#1d2b53',RED='#c8323c';
+const T={math:'Примеры',tab:'Таблица умножения',col:'Столбик',rus:'Русский язык',maze:'Лабиринт',sud:'Судоку'};
+const TASK={math:'Реши примеры.',tab:'Вспомни таблицу умножения и запиши ответы.',col:'Вычисли в столбик.',rus:'Вставь пропущенные буквы.',maze:'Найди дорогу от входа к выходу.',sud:''};
+const WORDS={1:'в[о]рона к[о]рова с[о]бака м[о]локо м[а]шина м[е]дведь зая[ц] л[и]сица т[е]традь к[а]рандаш п[е]нал уч[и]тель уч[е]ник г[о]род д[е]ревня п[е]тух с[о]рока в[о]робей р[е]бята м[о]роз яз[ы]к п[а]льто',2:'б[е]рёза к[а]пуста од[е]жда п[о]суда р[а]бота яг[о]да ябл[о]ко д[о]рога з[а]вод ог[о]род к[а]ртина ог[у]рец п[о]мидор л[о]пата ов[о]щи мес[я]ц р[и]сунок ст[о]лица ул[и]ца х[о]роший ф[е]враль д[е]кабрь м[о]сква',3:'г[о]ризонт к[о]мната в[о]кзал в[а]гон к[о]стёр т[е]лефон авт[о]бус адр[е]с т[е]перь г[е]рой к[о]рабль тра[к]тор п[ш]еница к[о]смонавт р[а]кета з[е]мляника м[а]лина п[о]года п[о]недельник в[о]скресенье ч[е]тверг пя[т]ница з[а]втрак п[и]рог',4:'к[о]ллектив п[а]ссажир б[а]гаж ш[о]ссе пут[е]шествие б[и]блиотека х[о]зяин к[о]стюм эк[с]курсия к[о]рзина с[е]годня вч[е]ра р[а]стение с[а]лют тел[е]визор ап[п]етит аллe[я] п[е]йзаж с[е]кунда инж[е]нер агр[о]ном к[и]лометр гек[т]ар д[и]ректор ап[е]льсин'};
+WORDS[4]=WORDS[4].replace('аллe[я] ','');WORDS[2]=WORDS[2].replace('м[о]сква','кв[а]ртира');
+let R,seed,cur;
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1)),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const val=n=>document.querySelector(`[name=${n}]:checked`).value;
+function uniq(n,make){const s=new Map();for(let i=0;i<n*400&&s.size<n;i++){const x=make();if(x&&!s.has(x.k))s.set(x.k,x)}return[...s.values()]}
+function genMath(o){let i=0;return uniq(o.cnt,()=>{const op=o.ops[i++%o.ops.length],m=o.max;let a,b,r;
+ if(op=='+'){r=ri(2,m);a=ri(1,r-1);b=r-a}else if(op=='−'){a=ri(2,m);b=ri(1,a-1);r=a-b}
+ else{const lim=m>100?99:9;a=ri(2,lim);b=ri(2,9);r=a*b;if(r>m)return;if(op==':')[a,r]=[r,a]}
+ return{k:a+op+b,a,b,op,r}})}
+const genTab=o=>uniq(o.tab?8:32,()=>{const a=o.tab||ri(2,9),b=ri(2,9);return{k:a+'×'+b,a,b,op:'×',r:a*b}});
+function genCol(o){const dg=[[2,2,2,4],[2,2,3,4],[2,2,3,5]][o.lvl][o.cls-1],ops=o.cls>2?['+','−','×']:['+','−'];let i=0;
+ return uniq(12,()=>{const op=ops[i++%ops.length],lo=10**(dg-1),hi=10**dg-1;let a=ri(lo,hi),b=op=='×'?ri(2,9):ri(lo,hi);
+  if(op=='−'){if(a<b)[a,b]=[b,a];if(a==b)return}if(o.cls<4&&op!='−'&&(op=='+'?a+b:a*b)>(o.cls<3?99:999))return;if(o.cls<3){if(o.lvl<(o.cls==1?2:1)&&(op=='+'?a%10+b%10>9:a%10<b%10))return}
+  return{k:a+op+b,a,b,op,r:op=='+'?a+b:op=='−'?a-b:a*b}})}
+const genRus=o=>shuf(WORDS[o.cls].split(' ')).slice(0,[12,16,20][o.lvl]).map(w=>({k:w,w}));
+function genMaze(o){const n=[[8,11,14],[11,15,19],[15,20,25],[19,25,31]][o.cls-1][o.lvl],m=Math.round(n*1.2),w=n,h=m,E=Array.from({length:w*h},()=>[1,1,1,1]),seen=new Set([0]),st=[0],D=[[0,-1],[1,0],[0,1],[-1,0]],par={};
+ while(st.length){const c=st[st.length-1],x=c%w,y=c/w|0,o2=[];D.forEach(([dx,dy],d)=>{const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&!seen.has(Y*w+X))o2.push([d,Y*w+X])});
+  if(!o2.length){st.pop();continue}const[d,q]=o2[ri(0,o2.length-1)];E[c][d]=0;E[q][(d+2)%4]=0;seen.add(q);par[q]=c;st.push(q)}
+ E[0][0]=0;E[w*h-1][2]=0;const p=[];for(let c=w*h-1;c!=null;c=par[c])p.push(c);return{w,h,E,p:p.reverse()}}
+function solve(g,n,bw,bh,lim){let best=-1,bc=null;for(let i=0;i<n*n;i++)if(!g[i]){const c=cand(g,i,n,bw,bh);if(!c.length)return 0;if(!bc||c.length<bc.length){bc=c;best=i;if(c.length==1)break}}
+ if(best<0)return 1;let s=0;for(const v of bc){g[best]=v;s+=solve(g,n,bw,bh,lim-s);g[best]=0;if(s>=lim)break}return s}
+function cand(g,i,n,bw,bh){const x=i%n,y=i/n|0,u=new Set(),X=x-x%bw,Y=y-y%bh;for(let k=0;k<n;k++){u.add(g[y*n+k]);u.add(g[k*n+x]);u.add(g[(Y+(k/bw|0))*n+X+k%bw])}const r=[];for(let v=1;v<=n;v++)if(!u.has(v))r.push(v);return r}
+function genSud(o){const n=o.cls==1?4:o.cls==2?6:9,bw=n==4?2:3,bh=n==9?3:2,q=n==4?6:n==6?4:o.cls==3?2:2,keep={4:[9,7,5],6:[22,18,14],9:o.cls==3?[46,41,36]:[40,34,29]}[n][o.lvl];
+ return uniq(q,()=>{const perm=()=>shuf([...Array(n).keys()]).map(v=>v+1),g=perm(),bands=(cnt,sz)=>shuf([...Array(cnt).keys()]).flatMap(b=>shuf([...Array(sz).keys()]).map(k=>b*sz+k)),rows=bands(n/bh,bh),cols=bands(n/bw,bw);
+  const s=rows.flatMap(r=>cols.map(c=>g[(bw*(r%bh)+(r/bh|0)+c)%n])),z=[...s];let left=n*n;
+  for(const i of shuf([...Array(n*n).keys()])){if(left<=keep)break;const v=z[i];z[i]=0;if(solve([...z],n,bw,bh,2)!=1)z[i]=v;else left--}
+  return{k:s.join(''),n,bw,bh,z,s}})}
+function opts(){return{type:val('type'),cls:+val('cls'),lvl:+val('lvl'),ops:[...document.querySelectorAll('[name=op]:checked')].map(e=>e.value),max:+$('max').value,cnt:+$('cnt').value,tab:+$('tab').value}}
+const GEN={math:genMath,tab:genTab,col:genCol,rus:genRus,maze:genMaze,sud:genSud};
+function draw(cv,o,d,ans){const c=cv.getContext('2d'),t=(s,x,y,z,col=INK,al='left',w='')=>{c.fillStyle=col;c.font=`${w} ${z}px ${F}`;c.textAlign=al;c.fillText(s,x,y)},ln=(x,y,X,Y,w=3,col=INK)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()};
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);c.textBaseline='alphabetic';c.lineCap='round';
+ const ti=o.type=='col'?'Вычисления в столбик':T[o.type];t(ans?ti+': ответы':ti,M,185,64,INK,'left','bold');t(`${o.cls} класс`,W-M,150,34,INK,'right');t(`Вариант ${seed}`,W-M,196,34,INK,'right');
+ const nm=$('name').value.trim();if(!ans){t('Имя',M,282,36);if(nm)t(nm,M+95,280,40);ln(M+85,292,930,292,2);t('Дата',990,282,36);ln(1090,292,W-M,292,2)}
+ const task=o.type=='sud'?`Заполни клетки числами от 1 до ${d[0].n}. В строке, столбце и блоке числа не повторяются.`:TASK[o.type];t(ans?'Для проверки взрослым':task,M,375,o.type=='sud'?33:38);
+ const top=450,bot=H-150,h=bot-top,w=W-2*M;
+ if(o.type=='math'||o.type=='tab'){const cols=d.length>8?2:1,rows=Math.ceil(d.length/cols),rh=Math.min(h/rows,150),z=Math.min(58,rh*.62);d.forEach((e,i)=>{const x=M+(i/rows|0)*(w/2+20),y=top+(i%rows)*rh+rh*.65;t(`${i+1})`,x+52,y,30,'#5a668a','right');const s=`${e.a} ${e.op} ${e.b} =`;t(s,x+80,y,z);const tw=c.measureText(s).width;ans?t(e.r,x+100+tw,y,z,RED,'left','bold'):ln(x+100+tw,y+8,x+260+tw,y+8,2)})}
+ if(o.type=='col'){const u=62,cw=w/3,rh=h/4;d.forEach((e,i)=>{const L=Math.max((''+e.r).length,(''+e.a).length)+1,x0=M+(i%3)*cw+(cw-u*(L+1))/2,y0=top+(i/3|0)*rh,X=x0+u*(L+1);
+   for(let k=0;k<=L+1;k++)ln(x0+k*u,y0,x0+k*u,y0+u*5,1.5,'#b9cdea');for(let k=0;k<=5;k++)ln(x0,y0+k*u,X,y0+k*u,1.5,'#b9cdea');
+   const put=(n,r,col)=>[...(''+n)].reverse().forEach((q,k)=>t(q,X-u*(k+.5)-u*.0,y0+u*r-14,50,col,'center'));put(e.a,2);put(e.b,3);t(e.op,x0+u*.5,y0+u*2.5-2,50,INK,'center');ln(x0+u*.3,y0+u*3,X,y0+u*3,4);if(ans)put(e.r,4,RED)})}
+ if(o.type=='rus'){const rows=Math.ceil(d.length/2),rh=Math.min(h/rows,165);d.forEach((e,i)=>{let x=M+(i/rows|0)*(w/2+20),y=top+(i%rows)*rh+rh*.6;t(`${i+1})`,x+52,y,30,'#5a668a','right');x+=80;const[a,q]=e.w.split('['),[l,b]=q.split(']');t(a,x,y,60);x+=c.measureText(a).width;if(ans){t(l,x,y,60,RED,'left','bold');x+=c.measureText(l).width}else{ln(x+7,y+6,x+45,y+6,3);x+=52}t(b,x,y,60)})}
+ if(o.type=='maze'){const u=Math.min(w/d.w,(h-110)/d.h),x0=(W-u*d.w)/2,y0=top+45;d.E.forEach((e,i)=>{const x=x0+(i%d.w)*u,y=y0+(i/d.w|0)*u;if(e[0])ln(x,y,x+u,y,5);if(e[3])ln(x,y,x,y+u,5);if(e[1])ln(x+u,y,x+u,y+u,5);if(e[2])ln(x,y+u,x+u,y+u,5)});
+  t('Вход',x0,y0-16,34,INK,'left','bold');t('Выход',x0+u*d.w,y0+u*d.h+48,34,INK,'right','bold');if(ans){c.strokeStyle=RED;c.lineWidth=Math.max(6,u*.16);c.lineJoin='round';c.beginPath();c.moveTo(x0+u/2,y0);d.p.forEach(i=>c.lineTo(x0+(i%d.w+.5)*u,y0+((i/d.w|0)+.5)*u));c.lineTo(x0+u*(d.w-.5),y0+u*d.h);c.stroke()}}
+ if(o.type=='sud'){const cols=d.length>2?2:1,rows=Math.ceil(d.length/cols),n=d[0].n,sz=Math.min((w-(cols-1)*90)/cols,(h-(rows-1)*80)/rows),u=sz/n;d.forEach((e,i)=>{const gw=cols*sz+(cols-1)*90,x=(W-gw)/2+(i%cols)*(sz+90),y=top+(i/cols|0)*(sz+80);for(let k=0;k<=n;k++){ln(x+k*u,y,x+k*u,y+sz,k%e.bw?2:6);ln(x,y+k*u,x+sz,y+k*u,k%e.bh?2:6)}
+   e.s.forEach((v,j)=>{if(e.z[j]||ans)t(v,x+(j%n+.5)*u,y+((j/n|0)+.5)*u+u*.2,u*.56,e.z[j]?INK:RED,'center')})})}
+ t('Демо',M,H-70,26,'#5a668a');t(ans?'Страница 2':'Страница 1',W-M,H-70,26,'#5a668a','right')}
+function render(){draw($('c1'),cur.o,cur.d,false);const a=$('ans').checked;$('c2').hidden=$('cap2').hidden=!a;if(a)draw($('c2'),cur.o,cur.d,true)}
+function make(s){const o=opts();if(o.type=='math'&&!o.ops.length){$('msg').textContent='Выберите хотя бы одно действие.';return false}
+ seed=s||1000+Math.floor(Math.random()*9000);R=rng(seed);const d=GEN[o.type](o);cur={o,d};
+ $('msg').textContent=o.type=='math'&&d.length<o.cnt?`Разных примеров с такими настройками только ${d.length}. Увеличьте числа или добавьте действие.`:'';render();return true}
+function preset(){const c=+val('cls'),l=+val('lvl');$('max').value=[[10,10,20],[20,50,100],[100,100,1000],[100,1000,1000]][c-1][l];const ops=c==1?'+−':c==2?(l<2?'+−':'+−×'):'+−×:';document.querySelectorAll('[name=op]').forEach(e=>e.checked=ops.includes(e.value))}
+function pdf(cvs){const enc=new TextEncoder(),parts=[],off=[];let len=0;const add=x=>{const b=typeof x=='string'?enc.encode(x):x;parts.push(b);len+=b.length},obj=(i,f)=>{off[i]=len;add(i+' 0 obj\n');f();add('\nendobj\n')};
+ add('%PDF-1.4\n');obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>add(`<</Type/Pages/Count ${cvs.length}/Kids[${cvs.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+ cvs.forEach((c,i)=>{const n=3+i*3,j=Uint8Array.from(atob(c.toDataURL('image/jpeg',.93).split(',')[1]),x=>x.charCodeAt(0)),s='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+  obj(n,()=>add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`));
+  obj(n+1,()=>{add(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`);add(j);add('\nendstream')});
+  obj(n+2,()=>add(`<</Length ${s.length}>>stream\n${s}\nendstream`))});
+ const x=len;add(`xref\n0 ${off.length}\n0000000000 65535 f \n`);for(let i=1;i<off.length;i++)add(String(off[i]).padStart(10,'0')+' 00000 n \n');add(`trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+const pages=()=>$('ans').checked?[$('c1'),$('c2')]:[$('c1')];
+$('types').innerHTML=Object.entries(T).map(([k,v])=>`<label><input type="radio" name="type" value="${k}"><span>${v}</span></label>`).join('');
+const Q=new URLSearchParams(location.search),set=(n,v)=>{const e=document.querySelector(`[name=${n}][value="${v}"]`);if(e)e.checked=true};
+set('type','math');if(Q.get('t'))set('type',Q.get('t'));if(Q.get('c'))set('cls',Q.get('c'));if(Q.get('l'))set('lvl',Q.get('l'));
+const vis=()=>{$('oMath').hidden=val('type')!='math';$('oTab').hidden=val('type')!='tab'};
+preset();vis();make(+Q.get('v'));
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('change',e=>{if(e.target.id=='name')return;if(e.target.id=='ans')return render();if(['cls','lvl'].includes(e.target.name))preset();vis();make()});
+$('name').addEventListener('input',render);
+$('new').onclick=()=>{if(make()&&!$('msg').textContent)$('msg').textContent=`Готов вариант ${seed}.`};
+$('dl').onclick=()=>{const u=URL.createObjectURL(pdf(pages())),a=document.createElement('a');a.href=u;a.download=`zadaniya-${cur.o.type}-${seed}.pdf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);$('msg').textContent=`Файл с вариантом ${seed} скачан.`};
+</script></body></html>
